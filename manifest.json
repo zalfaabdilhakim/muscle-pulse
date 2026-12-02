@@ -1,0 +1,19 @@
+{
+  "name": "MusclePulse — Pelacak Volume Latihan",
+  "short_name": "MusclePulse",
+  "description": "Pelacak volume latihan, status pemulihan otot, dan kamus gerakan.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

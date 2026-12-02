@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MusclePulse — Pelacak Volume Latihan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<meta name="theme-color" content="#0f172a">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-row">
+      <div>
+        <h1>MusclePulse</h1>
+        <p class="subtitle">Pelacak volume latihan, pemulihan otot, dan kamus gerakan</p>
+      </div>
+      <div id="profile-badge" class="profile-badge" hidden>
+        <span id="profile-badge-text" class="mono"></span>
+        <button type="button" id="profile-edit" class="btn btn-small">Ubah</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" id="profile-card" aria-labelledby="profile-title" hidden>
+      <h2 id="profile-title">Profil</h2>
+      <p id="profile-notice" class="notice" hidden>Isi berat badan Anda terlebih dahulu. Nilai ini dipakai untuk menghitung beban latihan beban tubuh.</p>
+      <form id="profile-form" novalidate>
+        <label for="body-weight">Berat badan (kg)</label>
+        <div class="input-row">
+          <input id="body-weight" type="number" inputmode="decimal" step="0.1" min="1" max="500" placeholder="contoh: 65">
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+        <p id="profile-error" class="error" role="alert" hidden></p>
+        <button type="button" id="profile-cancel" class="btn btn-text" hidden>Batal</button>
+      </form>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Navigasi utama">
+      <button type="button" role="tab" id="tab-log" class="tab" data-tab="log" aria-controls="panel-log">Catat Latihan</button>
+      <button type="button" role="tab" id="tab-recovery" class="tab" data-tab="recovery" aria-controls="panel-recovery">Pemulihan Otot</button>
+      <button type="button" role="tab" id="tab-dict" class="tab" data-tab="dict" aria-controls="panel-dict">Kamus Latihan</button>
+    </nav>
+
+    <div id="panel-log" role="tabpanel" aria-labelledby="tab-log">
+      <section class="card">
+        <h2>Ringkasan Hari Ini</h2>
+        <dl class="summary">
+          <div>
+            <dt>Total volume</dt>
+            <dd><span id="sum-volume" class="mono">0</span> kg</dd>
+          </div>
+          <div>
+            <dt>Menit kardio</dt>
+            <dd><span id="sum-cardio" class="mono">0</span> mnt</dd>
+          </div>
+          <div>
+            <dt>Waktu isometrik</dt>
+            <dd><span id="sum-iso" class="mono">0</span> detik</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2>Catat Gerakan</h2>
+        <p id="log-reminder" class="notice" hidden>Isi berat badan di bagian Profil terlebih dahulu untuk mencatat gerakan beban tubuh.</p>
+        <form id="log-form" novalidate>
+          <label for="exercise-trigger">Gerakan</label>
+          <button type="button" id="exercise-trigger" class="exercise-trigger" aria-haspopup="dialog" aria-controls="exercise-modal"></button>
+
+          <div class="field-grid">
+            <div id="field-sets">
+              <label for="log-sets">Set</label>
+              <input id="log-sets" type="number" inputmode="numeric" step="1" min="1" placeholder="3">
+            </div>
+            <div id="field-reps">
+              <label for="log-reps">Repetisi</label>
+              <input id="log-reps" type="number" inputmode="numeric" step="1" min="1" placeholder="10">
+            </div>
+            <div id="field-load">
+              <label for="log-load" id="log-load-label">Beban (kg)</label>
+              <input id="log-load" type="number" inputmode="decimal" step="0.5" min="0" placeholder="0">
+              <p id="log-perhand-hint" class="field-hint" hidden>Masukkan beban per tangan (otomatis dikali 2)</p>
+            </div>
+            <div id="field-duration" hidden>
+              <label for="log-duration">Durasi per set (detik)</label>
+              <input id="log-duration" type="number" inputmode="numeric" step="1" min="1" placeholder="30">
+            </div>
+            <div id="field-minutes" hidden>
+              <label for="log-minutes">Durasi (menit)</label>
+              <input id="log-minutes" type="number" inputmode="decimal" step="0.5" min="0.5" placeholder="30">
+            </div>
+            <div id="field-distance" hidden>
+              <label for="log-distance">Jarak (km, opsional)</label>
+              <input id="log-distance" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="5">
+            </div>
+            <div id="field-intensity" hidden>
+              <label for="log-intensity">Intensitas</label>
+              <select id="log-intensity">
+                <option value="Ringan">Ringan</option>
+                <option value="Sedang" selected>Sedang</option>
+                <option value="Berat">Berat</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="log-preview" class="preview mono" aria-live="polite"></p>
+          <p id="log-error" class="error" role="alert" hidden></p>
+          <p id="log-saved" class="hint" role="status" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block">Simpan Catatan</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Sesi Hari Ini</h2>
+        <p id="session-empty" class="empty" hidden>Belum ada catatan hari ini.</p>
+        <ul id="session-list" class="session-list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Data Cadangan</h2>
+        <p class="hint">Data disimpan di peramban ini. Ekspor berkas JSON untuk mencadangkan atau memindahkan data.</p>
+        <div class="button-row">
+          <button type="button" id="export-btn" class="btn btn-small">Ekspor JSON</button>
+          <label for="import-input" class="btn btn-small file-btn">Impor JSON</label>
+          <input id="import-input" type="file" accept="application/json,.json" class="sr-only">
+        </div>
+        <p id="backup-message" class="hint" role="status" hidden></p>
+        <p id="backup-error" class="error" role="alert" hidden></p>
+      </section>
+    </div>
+
+    <div id="panel-recovery" role="tabpanel" aria-labelledby="tab-recovery" hidden>
+      <section class="card" aria-labelledby="cardio-title">
+        <h2 id="cardio-title">Target Kardio Mingguan</h2>
+        <p id="cardio-label" class="mono cardio-label">0 / 150 menit kardio minggu ini</p>
+        <div class="progress" role="progressbar" aria-label="Progres target kardio mingguan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="cardio-bar" class="progress-fill progress-cardio"></div>
+        </div>
+        <p id="cardio-meta" class="item-meta" hidden></p>
+      </section>
+
+      <div class="segmented" role="group" aria-label="Rentang waktu papan status">
+        <button type="button" class="seg-btn" data-days="7" aria-pressed="true">7 Hari</button>
+        <button type="button" class="seg-btn" data-days="14" aria-pressed="false">14 Hari</button>
+        <button type="button" class="seg-btn" data-days="30" aria-pressed="false">30 Hari</button>
+      </div>
+
+      <section class="card">
+        <h2>Rekomendasi Gerakan</h2>
+        <p class="hint">Dipilih dari otot yang sudah pulih dan paling kurang latih dalam 7 hari terakhir.</p>
+        <ul id="recommend-list" class="rec-list"></ul>
+        <p id="recommend-empty" class="empty" hidden></p>
+      </section>
+
+      <section class="card">
+        <h2>Papan Status 10 Grup Otot</h2>
+        <p id="board-hint" class="hint"></p>
+        <p class="hint">Kesiapan: merah 0–24 jam, kuning 24–48 jam, hijau lebih dari 48 jam atau belum pernah dilatih.</p>
+        <ul id="board-list" class="recovery-list"></ul>
+      </section>
+    </div>
+
+    <div id="panel-dict" role="tabpanel" aria-labelledby="tab-dict" hidden>
+      <section class="card">
+        <h2>Kamus Latihan</h2>
+        <label for="search">Cari gerakan</label>
+        <input id="search" type="search" placeholder="contoh: squat" autocomplete="off">
+        <div class="filter-grid">
+          <div>
+            <label for="filter-muscle">Grup otot</label>
+            <select id="filter-muscle"></select>
+          </div>
+          <div>
+            <label for="filter-category">Kategori</label>
+            <select id="filter-category"></select>
+          </div>
+        </div>
+        <p id="result-count" class="hint" aria-live="polite"></p>
+        <ul id="exercise-list" class="exercise-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <div id="exercise-modal" class="modal-backdrop" hidden>
+    <div id="modal-box" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+      <div class="modal-head">
+        <h2 id="modal-title">Pilih Gerakan</h2>
+        <button type="button" id="modal-close" class="btn btn-ghost" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-controls">
+        <input id="modal-search" type="search" placeholder="Cari nama gerakan atau otot..." autocomplete="off">
+        <div class="chip-row" role="group" aria-label="Filter kategori">
+          <button type="button" class="chip" data-cat="" aria-pressed="true">Semua</button>
+          <button type="button" class="chip" data-cat="weighted" aria-pressed="false">Beban Eksternal</button>
+          <button type="button" class="chip" data-cat="bodyweight" aria-pressed="false">Beban Tubuh</button>
+          <button type="button" class="chip" data-cat="isometric" aria-pressed="false">Isometrik</button>
+          <button type="button" class="chip" data-cat="cardio" aria-pressed="false">Kardio</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p id="modal-empty" class="empty" hidden>Tidak ada gerakan yang cocok dengan pencarian.</p>
+        <div id="modal-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/exercises.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+Baca `../_skills/SKILL.md` sebagai aturan wajib kode dan desain, lalu baca `PROJECT_SPEC.md` (kompas tujuan) dan `PROGRESS_LOG.md` (posisi terakhir). Terapkan prinsip Surgical Changes: jangan ubah kode lama yang sudah berjalan. Langsung kerjakan poin nomor 1 di bagian Langkah Berikutnya pada `PROGRESS_LOG.md`, lalu perbarui `PROGRESS_LOG.md` setelah selesai.
